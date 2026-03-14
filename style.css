@@ -1,0 +1,302 @@
+:root {
+    --board-bg: #e6c280;
+    --board-line: #4a3311;
+    --piece-bg: #fdf5e6;
+    --piece-text: #000;
+    --piece-promoted-text: #d32f2f;
+    --bg-color: #2c3e50;
+    --text-color: #ecf0f1;
+    --highlight-valid: rgba(46, 204, 113, 0.5);
+    --highlight-selected: rgba(52, 152, 219, 0.6);
+    --highlight-last-move: rgba(241, 196, 15, 0.4);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Helvetica Neue', Arial, 'Yu Gothic', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+
+header {
+    text-align: center;
+    margin: 20px 0;
+}
+
+h1 {
+    font-size: 2rem;
+    margin-bottom: 5px;
+}
+
+#game-status {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #f1c40f;
+}
+
+.game-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    flex-wrap: wrap;
+}
+
+/* 駒台 */
+.komadai {
+    background-color: var(--board-bg);
+    border: 2px solid var(--board-line);
+    border-radius: 5px;
+    padding: 10px;
+    width: 150px;
+    min-height: 200px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    color: #333;
+    transition: all 0.3s ease;
+}
+
+@keyframes blink-komadai {
+    0% { box-shadow: 0 4px 8px rgba(0,0,0,0.3); background-color: var(--board-bg); }
+    50% { box-shadow: 0 0 15px rgba(241, 196, 15, 0.8); background-color: #f5d796; }
+    100% { box-shadow: 0 4px 8px rgba(0,0,0,0.3); background-color: var(--board-bg); }
+}
+
+.komadai.active-turn {
+    animation: blink-komadai 2s infinite ease-in-out;
+    border-color: #d4ac0d;
+}
+
+.komadai h2 {
+    font-size: 1rem;
+    text-align: center;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--board-line);
+    padding-bottom: 5px;
+}
+
+.gote-komadai h2 {
+    transform: rotate(180deg);
+}
+
+.hand-pieces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+/* 盤面 */
+.board-wrapper {
+    background-color: var(--board-bg);
+    padding: 10px;
+    border-radius: 5px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+    position: relative;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(9, 40px);
+    grid-template-rows: repeat(9, 44px);
+    border: 2px solid var(--board-line);
+    background-color: var(--board-bg);
+}
+
+.square {
+    border: 1px solid var(--board-line);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+}
+
+/* 駒 */
+.piece {
+    width: 36px;
+    height: 40px;
+    background-color: var(--piece-bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--piece-text);
+    clip-path: polygon(50% 0%, 100% 20%, 90% 100%, 10% 100%, 0% 20%);
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+    user-select: none;
+    transition: transform 0.2s;
+}
+
+.piece:hover {
+    transform: scale(1.1);
+}
+
+.piece.gote {
+    transform: rotate(180deg);
+}
+
+.piece.gote:hover {
+    transform: rotate(180deg) scale(1.1);
+}
+
+.piece.promoted {
+    color: var(--piece-promoted-text);
+}
+
+/* 手持ちの駒 */
+.hand-piece-item {
+    position: relative;
+    cursor: pointer;
+}
+
+.hand-piece-item .piece {
+    transform: none;
+}
+.hand-piece-item .piece:hover {
+    transform: scale(1.1);
+}
+
+.gote-komadai .hand-piece-item {
+    transform: rotate(180deg);
+}
+
+.piece-count {
+    position: absolute;
+    bottom: -5px;
+    right: -5px;
+    background-color: #e74c3c;
+    color: white;
+    font-size: 12px;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    z-index: 10;
+}
+
+/* ハイライト */
+.square.selected {
+    background-color: var(--highlight-selected);
+}
+
+.square.valid-move {
+    background-color: var(--highlight-valid);
+}
+
+.square.valid-move::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background-color: rgba(46, 204, 113, 0.8);
+    border-radius: 50%;
+}
+
+.square.last-move {
+    background-color: var(--highlight-last-move);
+}
+
+.square.in-check {
+    background-color: rgba(231, 76, 60, 0.6);
+    box-shadow: inset 0 0 15px rgba(231, 76, 60, 0.9);
+}
+
+/* ダイアログ */
+.custom-dialog-overlay {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    border-radius: 5px;
+}
+
+.custom-dialog {
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    background-color: #fff;
+    color: #333;
+    text-align: center;
+}
+
+.dialog-buttons {
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-around;
+}
+
+.dialog-buttons button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+#btn-promote {
+    background-color: #e74c3c;
+    color: white;
+}
+
+#btn-not-promote {
+    background-color: #7f8c8d;
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+    .board {
+        grid-template-columns: repeat(9, 32px);
+        grid-template-rows: repeat(9, 35px);
+    }
+    .piece {
+        width: 28px;
+        height: 31px;
+        font-size: 20px;
+    }
+    .game-container {
+        flex-direction: column;
+        padding: 5px;
+        gap: 10px;
+    }
+    .komadai {
+        width: 100%;
+        max-width: 312px;
+        min-height: 80px;
+        display: flex;
+        align-items: center;
+        padding: 5px;
+        flex-direction: row;
+    }
+    .komadai h2 {
+        margin: 0 10px 0 0;
+        border: none;
+        white-space: nowrap;
+    }
+    .gote-komadai {
+        order: -1;
+    }
+    .hand-pieces {
+        flex-grow: 1;
+    }
+}

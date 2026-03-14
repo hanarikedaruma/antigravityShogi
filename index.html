@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web将棋</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Web将棋</h1>
+        <div id="game-status">対局準備完了</div>
+    </header>
+    
+    <main class="game-container">
+        <!-- 後手（上側）の持ち駒 -->
+        <aside class="komadai gote-komadai">
+            <h2>後手 持ち駒</h2>
+            <div id="gote-hand" class="hand-pieces"></div>
+        </aside>
+
+        <!-- 盤面 -->
+        <div class="board-wrapper">
+            <div id="shogi-board" class="board"></div>
+            
+            <!-- 駒の成りを選択するダイアログ -->
+            <div id="promotion-dialog" class="custom-dialog-overlay">
+                <div class="custom-dialog">
+                    <p>駒を成りますか？</p>
+                    <div class="dialog-buttons">
+                        <button id="btn-promote">成る</button>
+                        <button id="btn-not-promote">成らない</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 先手（下側）の持ち駒 -->
+        <aside class="komadai sente-komadai">
+            <h2>先手 持ち駒</h2>
+            <div id="sente-hand" class="hand-pieces"></div>
+        </aside>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
